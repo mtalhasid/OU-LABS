@@ -1,23 +1,17 @@
-import sys
-import Adafruit_DHT
+import RPi.GPIO as GPIO
+import time
 
-# Parse command line parameters.
-sensor_args = {'11': Adafruit_DHT.DHT11,
-               '22': Adafruit_DHT.DHT22,
-               '2302': Adafruit_DHT.AM2302}
+sensor = 23   # BCM 23 = physical pin 16
+GPIO.setmode(GPIO.BCM)
+GPIO.setup(sensor, GPIO.IN)
+print("LDR Sensor Ready.....")
+print(" ")
 
-if len(sys.argv) == 3 and sys.argv[1] in sensor_args:
-    sensor = sensor_args[sys.argv[1]]
-    pin = sys.argv[2]
-else:
-    print('Usage: sudo ./Adafruit_DHT.py [11|22|2302] <GPIO pin number>')
-    print('Example: sudo ./Adafruit_DHT.py 2302 4 - Read from an AM2302 connected to GPIO pin #4')
-    sys.exit(1)
-
-humidity, temperature = Adafruit_DHT.read_retry(sensor, pin)
-
-# Un-comment the line below to convert the temperature to Fahrenheit.
-temperature = temperature * 9/5.0 + 32
-
-if humidity is not None and temperature is not None:
-    print('Temp={0:0.1f}* Humidity={1:0.1f}%'.format(temperature, humidity))
+try:
+    while True:
+        if GPIO.input(sensor):
+            print("LIGHT NOT Detected")
+        else:
+            print("LIGHT Detected")
+except KeyboardInterrupt:
+    GPIO.cleanup()

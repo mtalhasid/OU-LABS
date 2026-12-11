@@ -1,21 +1,33 @@
 import RPi.GPIO as GPIO
 import time
 
-sensor = 14
-
 GPIO.setmode(GPIO.BCM)
-GPIO.setup(sensor, GPIO.IN)
+trigger = 23
+echo = 24
+GPIO.setup(trigger, GPIO.OUT)
+GPIO.setup(echo, GPIO.IN)
 
-print("IR Sensor Ready.....")
-print(" ")
+def distance():
+    GPIO.output(trigger, True)
+    time.sleep(0.00001)
+    GPIO.output(trigger, False)
+
+    startTime = time.time()
+    stopTime = time.time()
+
+    while GPIO.input(echo) == 0:
+        startTime = time.time()
+    while GPIO.input(echo) == 1:
+        stopTime = time.time()
+
+    TimeElapsed = stopTime - startTime
+    return (TimeElapsed * 34300) / 2   # cm
 
 try:
     while True:
-        if GPIO.input(sensor):
-            print("Object NOT Detected")
-            while GPIO.input(sensor):
-                time.sleep(0.2)
-        else:
-            print("Object Detected")
+        dist = distance()
+        print("Measured Distance: ")
+        print(dist)
+        time.sleep(1)
 except KeyboardInterrupt:
     GPIO.cleanup()

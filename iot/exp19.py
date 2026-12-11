@@ -1,32 +1,26 @@
+import os, sys
+import Adafruit_DHT
+from time import sleep
+import requests
 import RPi.GPIO as GPIO
-import time
 
-GPIO.setmode(GPIO.BCM)
-trigger = 14
-echo = 15
-GPIO.setup(trigger, GPIO.OUT)
-GPIO.setup(echo, GPIO.IN)
+# GPIO.setmode(GPIO.BCM)
+baseURL = 'https://api.thingspeak.com/update?api_key=INSERT_YOUR_API_KEY'
+sensorPin = 23
 
-def distance():
-    GPIO.output(trigger, True)
-    time.sleep(0.00001)
-    GPIO.output(trigger, False)
-    startTime = time.time()
-    stopTime = time.time()
-    while GPIO.input(echo) == 0:
-        startTime = time.time()
-    while GPIO.input(echo) == 1:
-        stopTime = time.time()
-
-    TimeElapsed = stopTime - startTime
-    distance = (TimeElapsed * 34300) / 2
-    return distance
-
-try:
-    while True:
-        dist = distance()
-        print("Measured Distance: ")
-        print(dist)
-        time.sleep(1)
-except KeyboardInterrupt:
-    GPIO.cleanup()
+while True:
+    try:
+        print("Program is running")
+        humi, temp = Adafruit_DHT.read(Adafruit_DHT.DHT11, sensorPin)
+        if (humi > 0) and (temp > 0):
+            print(humi)
+            print(temp)
+            print("Data Received")
+            x = '{}&field1={}&field2={}'.format(baseURL, temp, humi)
+            y = requests.post(x)
+            print(y.status_code)
+            print(x)
+            sleep(5)
+    except:
+        print("data not recieved")
+        sleep(5)

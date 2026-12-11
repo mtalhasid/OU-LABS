@@ -1,15 +1,19 @@
 import RPi.GPIO as GPIO
 import time
 
-LED_PIN = 14
+sensor = 23
 GPIO.setmode(GPIO.BCM)
-GPIO.setup(LED_PIN, GPIO.OUT)
+GPIO.setup(sensor, GPIO.IN)
+print("IR Sensor Ready.....")
+print(" ")
 
 try:
     while True:
-        GPIO.output(LED_PIN, GPIO.HIGH)
-        time.sleep(1)
-        GPIO.output(LED_PIN, GPIO.LOW)
-        time.sleep(1)
+        if GPIO.input(sensor):
+            print("Object NOT Detected")
+            while GPIO.input(sensor):
+                time.sleep(0.2)
+        else:
+            print("Object Detected")
 except KeyboardInterrupt:
     GPIO.cleanup()

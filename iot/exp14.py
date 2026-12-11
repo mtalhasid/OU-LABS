@@ -1,4 +1,4 @@
-import RPi_GPIO as GPIO
+import RPi.GPIO as GPIO
 from time import sleep
 LED_PIN=14
 GPIO.setmode(GPIO.BCM)

@@ -1,19 +1,20 @@
-import RPi.GPIO as GPIO
+#install first: pip install Adafruit_DHT
 import time
+import Adafruit_DHT
 
-sensor = 14
+sensor = Adafruit_DHT.DHT11
+pin = 14   # BCM 14 = physical pin 8
 
-GPIO.setmode(GPIO.BCM)
-GPIO.setup(sensor, GPIO.IN)
-
-print("LDR Sensor Ready.....")
+print("DHT Sensor Ready.....")
 print(" ")
 
 try:
     while True:
-        if GPIO.input(sensor):
-            print("LIGHT NOT Detected")
+        humidity, temperature = Adafruit_DHT.read_retry(sensor, pin)
+        if humidity is not None and temperature is not None:
+            print('Temp={0:0.1f}*C Humidity={1:0.1f}%'.format(temperature, humidity))
         else:
-            print("LIGHT Detected")
+            print('Failed to get reading. Try again!')
+        time.sleep(2)
 except KeyboardInterrupt:
-    GPIO.cleanup()
+    print("Stopped")
